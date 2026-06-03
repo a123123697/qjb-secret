@@ -1,0 +1,14 @@
+GitHub 登录验证码
+
+==================
+
+验证码：7398-8510
+
+操作步骤：
+1. 打开浏览器访问：https://github.com/login/device
+2. 粘贴上方验证码
+3. 点击 Continue
+4. 点击 Authorize github
+5. 看到 "✅ Congratulations, you're all set!" 表示成功
+
+==================

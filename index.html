@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>qjb_secret.com</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #0a0a0a;
+            color: #fff;
+            min-height: 100vh;
+        }
+
+        /* 登录页面样式 */
+        #login-page {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+        }
+
+        .login-box {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 50px 40px;
+            text-align: center;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            max-width: 400px;
+            width: 90%;
+        }
+
+        .login-box h1 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            color: #e94560;
+            letter-spacing: 2px;
+        }
+
+        .login-box .subtitle {
+            color: #888;
+            margin-bottom: 30px;
+            font-size: 0.9rem;
+        }
+
+        .login-box input {
+            width: 100%;
+            padding: 15px 20px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            color: #fff;
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.3s ease;
+            margin-bottom: 20px;
+        }
+
+        .login-box input:focus {
+            border-color: #e94560;
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .login-box input::placeholder {
+            color: #666;
+        }
+
+        .login-box button {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #e94560 0%, #ff6b6b 100%);
+            color: #fff;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            letter-spacing: 1px;
+        }
+
+        .login-box button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(233, 69, 96, 0.4);
+        }
+
+        .error-msg {
+            color: #e94560;
+            margin-top: 15px;
+            font-size: 0.9rem;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .error-msg.show {
+            opacity: 1;
+        }
+
+        .lock-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+
+        /* 画廊页面样式 */
+        #gallery-page {
+            display: none;
+            padding: 40px 20px;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+        }
+
+        .gallery-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .gallery-header h1 {
+            font-size: 2rem;
+            color: #e94560;
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+        }
+
+        .gallery-header p {
+            color: #888;
+        }
+
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .photo-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .photo-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            border-color: rgba(233, 69, 96, 0.3);
+        }
+
+        .photo-card img {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .photo-info {
+            padding: 15px;
+        }
+
+        .photo-info h3 {
+            font-size: 0.9rem;
+            color: #ccc;
+            word-break: break-all;
+        }
+
+        /* 图片灯箱 */
+        #lightbox {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        #lightbox.active {
+            display: flex;
+        }
+
+        #lightbox img {
+            max-width: 90%;
+            max-height: 90%;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+        }
+
+        #lightbox .close-btn {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            font-size: 2.5rem;
+            color: #fff;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+
+        #lightbox .close-btn:hover {
+            color: #e94560;
+        }
+
+        .logout-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 10px 20px;
+            background: rgba(233, 69, 96, 0.2);
+            border: 1px solid rgba(233, 69, 96, 0.3);
+            color: #e94560;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            z-index: 100;
+        }
+
+        .logout-btn:hover {
+            background: rgba(233, 69, 96, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <!-- 登录页面 -->
+    <div id="login-page">
+        <div class="login-box">
+            <div class="lock-icon">🔒</div>
+            <h1>qjb_secret.com</h1>
+            <p class="subtitle">请输入密钥以访问秘密相册</p>
+            <input type="password" id="key-input" placeholder="请输入密钥..." autocomplete="off">
+            <button onclick="checkKey()">进入</button>
+            <p class="error-msg" id="error-msg">密钥错误，请重试</p>
+        </div>
+    </div>
+
+    <!-- 画廊页面 -->
+    <div id="gallery-page">
+        <button class="logout-btn" onclick="logout()">退出</button>
+        <div class="gallery-header">
+            <h1>qjb_secret.com</h1>
+            <p>秘密相册 - 共 6 张照片</p>
+        </div>
+        <div class="gallery-grid" id="gallery-grid">
+            <!-- 照片将通过JS动态插入 -->
+        </div>
+    </div>
+
+    <!-- 图片灯箱 -->
+    <div id="lightbox" onclick="closeLightbox()">
+        <span class="close-btn">&times;</span>
+        <img id="lightbox-img" src="" alt="放大图片">
+    </div>
+
+    <script>
+        // 照片列表
+        const photos = [
+            { file: '594fc3c0590175b86d11a564c72190ce.jpg', name: '照片 1' },
+            { file: '5fb3a90f4625b4a2ef73acf4da8d4161.jpg', name: '照片 2' },
+            { file: 'b3e3be32427fd85566b48f7d33cf6cd1.jpg', name: '照片 3' },
+            { file: 'e2b39aa7a24f8a545f76d46e8dac346d.jpg', name: '照片 4' },
+            { file: 'e2d1c1d8589068d311b34e6c3dd1d4ec.jpg', name: '照片 5' },
+            { file: 'e970093705720937f38cca65b16e079f.jpg', name: '照片 6' }
+        ];
+
+        // 检查密钥
+        function checkKey() {
+            const input = document.getElementById('key-input').value;
+            const errorMsg = document.getElementById('error-msg');
+
+            if (input === 'qjb666') {
+                showGallery();
+                errorMsg.classList.remove('show');
+            } else {
+                errorMsg.classList.add('show');
+                document.getElementById('key-input').value = '';
+            }
+        }
+
+        // 显示画廊
+        function showGallery() {
+            document.getElementById('login-page').style.display = 'none';
+            document.getElementById('gallery-page').style.display = 'block';
+            loadPhotos();
+        }
+
+        // 加载照片
+        function loadPhotos() {
+            const grid = document.getElementById('gallery-grid');
+            grid.innerHTML = '';
+
+            photos.forEach((photo, index) => {
+                const card = document.createElement('div');
+                card.className = 'photo-card';
+                card.innerHTML = `
+                    <img src="${photo.file}" alt="${photo.name}" loading="lazy" onerror="this.src=''">
+                    <div class="photo-info">
+                        <h3>${photo.file}</h3>
+                    </div>
+                `;
+                card.onclick = () => openLightbox(photo.file);
+                grid.appendChild(card);
+            });
+        }
+
+        // 打开灯箱
+        function openLightbox(src) {
+            document.getElementById('lightbox-img').src = src;
+            document.getElementById('lightbox').classList.add('active');
+        }
+
+        // 关闭灯箱
+        function closeLightbox() {
+            document.getElementById('lightbox').classList.remove('active');
+        }
+
+        // 退出登录
+        function logout() {
+            document.getElementById('gallery-page').style.display = 'none';
+            document.getElementById('login-page').style.display = 'flex';
+            document.getElementById('key-input').value = '';
+        }
+
+        // 回车键提交
+        document.getElementById('key-input').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                checkKey();
+            }
+        });
+
+        // 阻止灯箱内图片点击事件冒泡
+        document.getElementById('lightbox-img').addEventListener('click', function(e) {
+            e.stopPropagation();
+        });
+    </script>
+</body>
+</html>
